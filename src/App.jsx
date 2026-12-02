@@ -4,6 +4,7 @@ import Footer from "./components/Footer"
 import BookGrid from "./components/BookGrid"
 import FilterBar from "./components/FilterBar"
 import LoanPanel from "./components/LoanPanel"
+import ReservationForm from "./components/ReservationForm"
 import { books } from "./data/books"
 
 export default function App() {
@@ -87,6 +88,10 @@ export default function App() {
               loans={loans}
               onReturn={returnBook}
             />
+          </section>
+
+          <section className="max-w-7xl mx-auto px-6 pb-12">
+            <ReservationForm />
           </section>
 
         </main>
