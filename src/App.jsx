@@ -2,14 +2,20 @@ import { useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import BookGrid from "./components/BookGrid"
+import FilterBar from "./components/FilterBar"
 import { books } from "./data/books"
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
+  const [activeGenre, setActiveGenre] = useState("Todos")
 
   function toggleTheme() {
     setDarkMode(previous => !previous)
   }
+
+  const filteredBooks = activeGenre === "Todos"
+    ? books
+    : books.filter(book => book.genre === activeGenre)
 
   return (
     <div className={darkMode ? "dark" : ""}>
@@ -39,7 +45,16 @@ export default function App() {
               Nosso catálogo
             </h2>
 
-            <BookGrid books={books} />
+            <FilterBar
+              activeGenre={activeGenre}
+              onGenreChange={setActiveGenre}
+            />
+
+            <p className="mb-4 text-sm text-sky-700 dark:text-sky-300">
+              {filteredBooks.length} livros encontrados
+            </p>
+
+            <BookGrid books={filteredBooks} />
 
           </section>
 
