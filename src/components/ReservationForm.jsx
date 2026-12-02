@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
+import { emit } from "../lib/eventBus"
 
 export default function ReservationForm() {
   const [email, setEmail] = useState("")
@@ -23,6 +24,8 @@ export default function ReservationForm() {
     setSuccess(`Reserva realizada com sucesso para ${cleanEmail}!`)
     setError("")
     setEmail("")
+
+    emit("Reserva solicitada com sucesso")
   }
 
   return (

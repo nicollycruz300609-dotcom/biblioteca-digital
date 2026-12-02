@@ -1,16 +1,19 @@
 import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { emit } from "../lib/eventBus"
 
 export default function BookCard({ book, isLoaned, onLoan }) {
   const { title, author, genre, pages, available } = book
 
   const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState("")
+  const [consulted, setConsulted] = useState(false)
+
+  const canBorrow = available && !isLoaned
 
   async function checkAvailability() {
     setLoading(true)
-    setResult("")
+    setConsulted(false)
 
     console.log("sincrono")
 
@@ -18,7 +21,7 @@ export default function BookCard({ book, isLoaned, onLoan }) {
       console.log("microtask")
     })
 
-    // Simula o tempo de resposta de uma consulta.
+    // Simula uma consulta de disponibilidade.
     await new Promise(resolve => {
       setTimeout(() => {
         console.log("macrotask")
@@ -26,13 +29,10 @@ export default function BookCard({ book, isLoaned, onLoan }) {
       }, 1500)
     })
 
-    setResult(
-      available && !isLoaned
-        ? "Disponível para empréstimo"
-        : "Indisponível no momento"
-    )
-
+    setConsulted(true)
     setLoading(false)
+
+    emit(`Consulta concluída: ${title}`)
   }
 
   return (
@@ -63,18 +63,16 @@ export default function BookCard({ book, isLoaned, onLoan }) {
         </p>
 
         <p className={`mt-3 text-sm font-medium ${
-          available && !isLoaned
-            ? "text-green-600"
-            : "text-red-500"
+          canBorrow ? "text-green-600" : "text-red-500"
         }`}>
           {isLoaned ? "Emprestado" : available ? "Disponível" : "Indisponível"}
         </p>
 
         <Button
-          disabled={!available || isLoaned || loading}
+          disabled={!canBorrow || loading}
           onClick={() => {
             onLoan(book)
-            setResult("")
+            setConsulted(false)
           }}
           className="mt-4 w-full bg-sky-600 text-white hover:bg-sky-700 focus:ring-2 focus:ring-sky-400"
         >
@@ -89,9 +87,11 @@ export default function BookCard({ book, isLoaned, onLoan }) {
           {loading ? "Consultando..." : "Consultar disponibilidade"}
         </Button>
 
-        {result && (
+        {consulted && (
           <p role="status" className="mt-3 text-center text-sm font-medium text-sky-700 dark:text-sky-300">
-            {result}
+            {canBorrow
+              ? "Disponível para empréstimo"
+              : "Indisponível no momento"}
           </p>
         )}
 

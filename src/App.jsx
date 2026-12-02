@@ -5,7 +5,9 @@ import BookGrid from "./components/BookGrid"
 import FilterBar from "./components/FilterBar"
 import LoanPanel from "./components/LoanPanel"
 import ReservationForm from "./components/ReservationForm"
+import ActivityPanel from "./components/ActivityPanel"
 import { books } from "./data/books"
+import { emit } from "./lib/eventBus"
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
@@ -16,8 +18,14 @@ export default function App() {
     setDarkMode(previous => !previous)
   }
 
+  function changeGenre(genre) {
+    setActiveGenre(genre)
+    emit(`Filtro aplicado: ${genre}`)
+  }
+
   function borrowBook(book) {
     if (!book.available) return
+    if (loans.some(loan => loan.id === book.id)) return
 
     setLoans(previous => {
       if (previous.some(loan => loan.id === book.id)) {
@@ -26,12 +34,20 @@ export default function App() {
 
       return [...previous, book]
     })
+
+    emit(`Livro emprestado: ${book.title}`)
   }
 
   function returnBook(id) {
+    const book = loans.find(loan => loan.id === id)
+
+    if (!book) return
+
     setLoans(previous =>
       previous.filter(book => book.id !== id)
     )
+
+    emit(`Livro devolvido: ${book.title}`)
   }
 
   const filteredBooks = activeGenre === "Todos"
@@ -68,7 +84,7 @@ export default function App() {
 
             <FilterBar
               activeGenre={activeGenre}
-              onGenreChange={setActiveGenre}
+              onGenreChange={changeGenre}
             />
 
             <p className="mb-4 text-sm text-sky-700 dark:text-sky-300">
@@ -92,6 +108,10 @@ export default function App() {
 
           <section className="max-w-7xl mx-auto px-6 pb-12">
             <ReservationForm />
+          </section>
+
+          <section className="max-w-7xl mx-auto px-6 pb-12">
+            <ActivityPanel />
           </section>
 
         </main>
