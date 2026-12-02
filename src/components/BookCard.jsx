@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
-export default function BookCard({ book }) {
+export default function BookCard({ book, isLoaned, onLoan }) {
   const { title, author, genre, pages, available } = book
 
   return (
@@ -31,15 +31,18 @@ export default function BookCard({ book }) {
           {pages} páginas
         </p>
 
-        <p className={`mt-3 text-sm font-medium ${available ? "text-green-600" : "text-red-500"}`}>
-          {available ? "Disponível" : "Indisponível"}
+        <p className={`mt-3 text-sm font-medium ${
+          available && !isLoaned ? "text-green-600" : "text-red-500"
+        }`}>
+          {isLoaned ? "Emprestado" : available ? "Disponível" : "Indisponível"}
         </p>
 
         <Button
-          disabled={!available}
+          disabled={!available || isLoaned}
+          onClick={() => onLoan(book)}
           className="mt-4 w-full bg-sky-600 text-white hover:bg-sky-700 focus:ring-2 focus:ring-sky-400"
         >
-          {available ? "Emprestar" : "Indisponível"}
+          {isLoaned ? "Emprestado" : available ? "Emprestar" : "Indisponível"}
         </Button>
 
       </CardContent>

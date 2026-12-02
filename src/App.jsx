@@ -3,14 +3,34 @@ import Header from "./components/Header"
 import Footer from "./components/Footer"
 import BookGrid from "./components/BookGrid"
 import FilterBar from "./components/FilterBar"
+import LoanPanel from "./components/LoanPanel"
 import { books } from "./data/books"
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
   const [activeGenre, setActiveGenre] = useState("Todos")
+  const [loans, setLoans] = useState([])
 
   function toggleTheme() {
     setDarkMode(previous => !previous)
+  }
+
+  function borrowBook(book) {
+    if (!book.available) return
+
+    setLoans(previous => {
+      if (previous.some(loan => loan.id === book.id)) {
+        return previous
+      }
+
+      return [...previous, book]
+    })
+  }
+
+  function returnBook(id) {
+    setLoans(previous =>
+      previous.filter(book => book.id !== id)
+    )
   }
 
   const filteredBooks = activeGenre === "Todos"
@@ -22,7 +42,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col bg-sky-50 text-sky-950 dark:bg-slate-950 dark:text-white">
 
         <Header
-          loanCount={0}
+          loanCount={loans.length}
           darkMode={darkMode}
           toggleTheme={toggleTheme}
         />
@@ -54,8 +74,19 @@ export default function App() {
               {filteredBooks.length} livros encontrados
             </p>
 
-            <BookGrid books={filteredBooks} />
+            <BookGrid
+              books={filteredBooks}
+              loans={loans}
+              onLoan={borrowBook}
+            />
 
+          </section>
+
+          <section className="max-w-7xl mx-auto px-6 pb-12">
+            <LoanPanel
+              loans={loans}
+              onReturn={returnBook}
+            />
           </section>
 
         </main>
